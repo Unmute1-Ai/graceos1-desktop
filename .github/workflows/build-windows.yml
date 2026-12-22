@@ -1,0 +1,41 @@
+name: Build GraceOS1 Windows installer
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "main.js"
+      - "preload.js"
+      - "index.html"
+      - "src/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/build-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-installer:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Build Windows NSIS installer
+        run: npm run dist:win
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: GraceOS1-Windows-Installer
+          path: dist/GraceOS1-Setup-*.exe
+          if-no-files-found: error
+          retention-days: 30
